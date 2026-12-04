@@ -1,142 +1,253 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>🔊 Caixas de Som</title>
-  <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap');
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rádio Escola // Terminal Player</title>
+    <style>
+        :root {
+            --bg-color: #050805;
+            --panel-color: #0b140b;
+            --green-dark: #133818;
+            --green-mid: #1f6b29;
+            --green-bright: #2ea043;
+            --text-muted: #4b7a52;
+        }
 
-    body {
-      font-family: 'Inter', sans-serif;
-      background: linear-gradient(180deg, #0a0a0a 0%, #1a0033 100%);
-      color: #e0e0e0;
-      margin: 0;
-      padding: 20px;
-      min-height: 100vh;
-      text-align: center;
-    }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Courier New', Courier, monospace;
+        }
 
-    h1 {
-      color: #bb86fc;
-      margin-bottom: 10px;
-      text-shadow: 0 0 15px rgba(187, 134, 252, 0.5);
-    }
+        body {
+            background-color: var(--bg-color);
+            color: var(--green-bright);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
 
-    p {
-      color: #888;
-      margin-bottom: 30px;
-    }
+        .terminal-box {
+            background-color: var(--panel-color);
+            border: 1px solid var(--green-mid);
+            box-shadow: 0 0 20px rgba(31, 107, 41, 0.25);
+            width: 100%;
+            max-width: 480px;
+            padding: 25px;
+            border-radius: 6px;
+        }
 
-    button {
-      background: #6200ee;
-      color: white;
-      border: none;
-      padding: 16px 32px;
-      font-size: 18px;
-      border-radius: 12px;
-      cursor: pointer;
-      box-shadow: 0 4px 15px rgba(98, 0, 238, 0.4);
-      transition: all 0.3s;
-    }
+        .header {
+            border-bottom: 1px solid var(--green-dark);
+            padding-bottom: 12px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
 
-    button:hover {
-      background: #7f39fb;
-      transform: translateY(-2px);
-    }
+        .header h1 {
+            font-size: 1.2rem;
+            letter-spacing: 1px;
+        }
 
-    #status {
-      margin: 25px 0;
-      font-size: 17px;
-      min-height: 50px;
-    }
+        .status-dot {
+            height: 10px;
+            width: 10px;
+            background-color: var(--green-dark);
+            border-radius: 50%;
+            display: inline-block;
+            transition: background-color 0.3s, box-shadow 0.3s;
+        }
 
-    #devices {
-      list-style: none;
-      padding: 0;
-      max-width: 500px;
-      margin: 0 auto;
-    }
+        .status-dot.online {
+            background-color: var(--green-bright);
+            box-shadow: 0 0 8px var(--green-bright);
+        }
 
-    li {
-      background: rgba(30, 30, 50, 0.9);
-      margin: 12px 0;
-      padding: 18px;
-      border-radius: 12px;
-      display: flex;
-      align-items: center;
-      gap: 15px;
-      cursor: pointer;
-      transition: all 0.3s;
-      border: 1px solid rgba(187, 134, 252, 0.2);
-    }
+        .input-group {
+            margin-bottom: 18px;
+        }
 
-    li:hover {
-      background: rgba(98, 0, 238, 0.2);
-      transform: scale(1.02);
-      border-color: #bb86fc;
-    }
+        label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
 
-    .speaker-icon {
-      font-size: 28px;
-    }
+        input[type="text"] {
+            width: 100%;
+            background-color: var(--bg-color);
+            border: 1px solid var(--green-dark);
+            color: var(--green-bright);
+            padding: 10px;
+            border-radius: 4px;
+            outline: none;
+            font-size: 0.9rem;
+        }
 
-    .device-name {
-      font-size: 18px;
-      font-weight: 600;
-      text-align: left;
-      flex: 1;
-    }
-  </style>
+        input[type="text"]:focus {
+            border-color: var(--green-bright);
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        button {
+            flex: 1;
+            background-color: var(--green-dark);
+            color: var(--green-bright);
+            border: 1px solid var(--green-mid);
+            padding: 12px;
+            cursor: pointer;
+            font-weight: bold;
+            border-radius: 4px;
+            transition: all 0.2s;
+            text-transform: uppercase;
+        }
+
+        button:hover {
+            background-color: var(--green-mid);
+            color: #000;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .volume-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            font-size: 0.85rem;
+        }
+
+        input[type="range"] {
+            flex: 1;
+            accent-color: var(--green-bright);
+            background: var(--bg-color);
+            cursor: pointer;
+        }
+
+        .console-log {
+            background-color: var(--bg-color);
+            border: 1px solid var(--green-dark);
+            padding: 10px;
+            font-size: 0.8rem;
+            height: 85px;
+            overflow-y: auto;
+            color: var(--text-muted);
+            border-radius: 4px;
+        }
+
+        .console-log p {
+            margin-bottom: 4px;
+        }
+
+        .console-log p.active {
+            color: var(--green-bright);
+        }
+    </style>
 </head>
 <body>
-  <h1>🔊 Conectar Caixa de Som</h1>
-  <p>Escaneie e conecte em qualquer caixa próxima</p>
-  
-  <button onclick="scanDevices()">🔍 Escanear Caixas de Som</button>
-  
-  <div id="status"></div>
-  <ul id="devices"></ul>
 
-  <script>
-    async function scanDevices() {
-      const status = document.getElementById('status');
-      const list = document.getElementById('devices');
-      list.innerHTML = '';
-      status.textContent = 'Escaneando... Permita o Bluetooth no navegador';
+<div class="terminal-box">
+    <div class="header">
+        <h1>> RÁDIO_ESCOLA.SYS</h1>
+        <span id="statusDot" class="status-dot" title="Status da Conexão"></span>
+    </div>
 
-      try {
-        const device = await navigator.bluetooth.requestDevice({
-          acceptAllDevices: true,
-          optionalServices: ['battery_service']
-        });
+    <div class="input-group">
+        <label for="streamUrl">URL DO STREAM DA RÁDIO (MP3 / AAC / OGG):</label>
+        <!-- Cole o link fixo da rádio da sua escola no atributo value abaixo -->
+        <input type="text" id="streamUrl" value="http://exemplo-radio-escola.com:8000/stream" placeholder="https://...">
+    </div>
 
-        status.textContent = `✅ Encontrado: ${device.name || 'Caixa de Som'}`;
+    <div class="controls">
+        <button id="btnPlay">▶ Conectar</button>
+        <button id="btnStop">■ Desconectar</button>
+    </div>
 
-        const li = document.createElement('li');
-        li.innerHTML = `
-          <span class="speaker-icon">📢</span>
-          <div class="device-name">${device.name || 'Dispositivo Bluetooth'}</div>
-        `;
-        li.onclick = () => connectToDevice(device);
-        list.appendChild(li);
+    <div class="volume-box">
+        <span>VOL:</span>
+        <input type="range" id="volumeSlider" min="0" max="1" step="0.05" value="0.8">
+        <span id="volPercent">80%</span>
+    </div>
 
-      } catch (error) {
-        status.innerHTML = `❌ Erro: ${error.message}<br><small>Use Chrome no Android para melhor resultado</small>`;
-      }
+    <div class="console-log" id="consoleLog">
+        <p>> Sistema inicializado. Aguardando comando...</p>
+    </div>
+
+    <audio id="radioPlayer" preload="none"></audio>
+</div>
+
+<script>
+    const audio = document.getElementById('radioPlayer');
+    const streamInput = document.getElementById('streamUrl');
+    const btnPlay = document.getElementById('btnPlay');
+    const btnStop = document.getElementById('btnStop');
+    const volumeSlider = document.getElementById('volumeSlider');
+    const volPercent = document.getElementById('volPercent');
+    const statusDot = document.getElementById('statusDot');
+    const consoleLog = document.getElementById('consoleLog');
+
+    function logMessage(msg, isHighlight = false) {
+        const p = document.createElement('p');
+        const time = new Date().toLocaleTimeString('pt-BR', { hour12: false });
+        p.textContent = `[${time}] ${msg}`;
+        if (isHighlight) p.classList.add('active');
+        consoleLog.appendChild(p);
+        consoleLog.scrollTop = consoleLog.scrollHeight;
     }
 
-    async function connectToDevice(device) {
-      const status = document.getElementById('status');
-      status.textContent = `Conectando em ${device.name || 'dispositivo'}...`;
+    btnPlay.addEventListener('click', () => {
+        const url = streamInput.value.trim();
+        if (!url) {
+            logMessage('ERRO: Insira uma URL válida.');
+            return;
+        }
 
-      try {
-        const server = await device.gatt.connect();
-        status.innerHTML = `✅ <strong>Conectado com sucesso!</strong><br>Caixa: ${device.name || 'Desconhecida'}`;
-      } catch (err) {
-        status.textContent = `❌ Falha na conexão: ${err.message}`;
-      }
-    }
-  </script>
+        logMessage(`Conectando a ${url}...`);
+        audio.src = url;
+        audio.play()
+            .then(() => {
+                statusDot.classList.add('online');
+                logMessage('CONECTADO: Transmissão ativa.', true);
+            })
+            .catch(err => {
+                statusDot.classList.remove('online');
+                logMessage('FALHA: Verifique o link ou bloqueio de CORS/HTTPS.');
+                console.error(err);
+            });
+    });
+
+    btnStop.addEventListener('click', () => {
+        audio.pause();
+        audio.src = '';
+        statusDot.classList.remove('online');
+        logMessage('Conexão encerrada pelo usuário.');
+    });
+
+    volumeSlider.addEventListener('input', (e) => {
+        const val = e.target.value;
+        audio.volume = val;
+        volPercent.textContent = `${Math.round(val * 100)}%`;
+    });
+
+    audio.addEventListener('error', () => {
+        statusDot.classList.remove('online');
+        logMessage('ERRO DE SINAL: Stream offline ou formato incompatível.');
+    });
+</script>
+
 </body>
 </html>
