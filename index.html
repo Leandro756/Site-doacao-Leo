@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Rádio Escola // Terminal Player</title>
+    <title>Rádio Escola // Universal Terminal Player</title>
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
     <style>
         :root {
             --bg-color: #050805;
@@ -119,10 +120,6 @@
             color: #000;
         }
 
-        button:active {
-            transform: scale(0.98);
-        }
-
         .volume-box {
             display: flex;
             align-items: center;
@@ -134,7 +131,6 @@
         input[type="range"] {
             flex: 1;
             accent-color: var(--green-bright);
-            background: var(--bg-color);
             cursor: pointer;
         }
 
@@ -167,9 +163,8 @@
     </div>
 
     <div class="input-group">
-        <label for="streamUrl">URL DO STREAM DA RÁDIO (MP3 / AAC / OGG):</label>
-        <!-- Cole o link fixo da rádio da sua escola no atributo value abaixo -->
-        <input type="text" id="streamUrl" value="http://exemplo-radio-escola.com:8000/stream" placeholder="https://...">
+        <label for="streamUrl">URL DO STREAM (MP3 / AAC / OGG / M3U8):</label>
+        <input type="text" id="streamUrl" value="https://ice1.somafm.com/groovesalad-128-mp3" placeholder="Cole qualquer link de áudio...">
     </div>
 
     <div class="controls">
@@ -184,7 +179,7 @@
     </div>
 
     <div class="console-log" id="consoleLog">
-        <p>> Sistema inicializado. Aguardando comando...</p>
+        <p>> Sistema pronto. Cole a URL e clique em Conectar...</p>
     </div>
 
     <audio id="radioPlayer" preload="none"></audio>
@@ -199,6 +194,7 @@
     const volPercent = document.getElementById('volPercent');
     const statusDot = document.getElementById('statusDot');
     const consoleLog = document.getElementById('consoleLog');
+    let hls = null;
 
     function logMessage(msg, isHighlight = false) {
         const p = document.createElement('p');
@@ -209,6 +205,17 @@
         consoleLog.scrollTop = consoleLog.scrollHeight;
     }
 
+    function stopStream() {
+        if (hls) {
+            hls.destroy();
+            hls = null;
+        }
+        audio.pause();
+        audio.removeAttribute('src');
+        audio.load();
+        statusDot.classList.remove('online');
+    }
+
     btnPlay.addEventListener('click', () => {
         const url = streamInput.value.trim();
         if (!url) {
@@ -216,36 +223,46 @@
             return;
         }
 
+        stopStream();
         logMessage(`Conectando a ${url}...`);
-        audio.src = url;
-        audio.play()
-            .then(() => {
-                statusDot.classList.add('online');
-                logMessage('CONECTADO: Transmissão ativa.', true);
-            })
-            .catch(err => {
-                statusDot.classList.remove('online');
-                logMessage('FALHA: Verifique o link ou bloqueio de CORS/HTTPS.');
-                console.error(err);
+
+        if (url.includes('.m3u8') && Hls.isSupported()) {
+            hls = new Hls();
+            hls.loadSource(url);
+            hls.attachMedia(audio);
+            hls.on(Hls.Events.MANIFEST_PARSED, () => {
+                audio.play().then(() => {
+                    statusDot.classList.add('online');
+                    logMessage('CONECTADO (HLS): Transmissão ativa.', true);
+                });
             });
+            hls.on(Hls.Events.ERROR, () => {
+                statusDot.classList.remove('online');
+                logMessage('FALHA HLS: Stream offline ou bloqueado.');
+            });
+        } else {
+            audio.src = url;
+            audio.play()
+                .then(() => {
+                    statusDot.classList.add('online');
+                    logMessage('CONECTADO: Transmissão ativa.', true);
+                })
+                .catch(() => {
+                    statusDot.classList.remove('online');
+                    logMessage('FALHA: Link inválido ou bloqueado pelo servidor.');
+                });
+        }
     });
 
     btnStop.addEventListener('click', () => {
-        audio.pause();
-        audio.src = '';
-        statusDot.classList.remove('online');
-        logMessage('Conexão encerrada pelo usuário.');
+        stopStream();
+        logMessage('Conexão encerrada.');
     });
 
     volumeSlider.addEventListener('input', (e) => {
         const val = e.target.value;
         audio.volume = val;
         volPercent.textContent = `${Math.round(val * 100)}%`;
-    });
-
-    audio.addEventListener('error', () => {
-        statusDot.classList.remove('online');
-        logMessage('ERRO DE SINAL: Stream offline ou formato incompatível.');
     });
 </script>
 
